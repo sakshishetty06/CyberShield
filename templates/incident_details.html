@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Incident Details - CyberShield</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="report-container">
+
+    <h1>Incident Details</h1>
+
+    <p>CyberShield Incident Management System</p>
+
+    <hr>
+
+    <h2>{{ incident.title }}</h2>
+
+    <p><strong>Incident ID:</strong> {{ incident.incident_id }}</p>
+    <p><strong>Reported By:</strong> {{ incident.reported_by }}</p>
+    <p><strong>Email:</strong> {{ incident.email }}</p>
+    <p><strong>Incident Type:</strong> {{ incident.type_name }}</p>
+    <p><strong>Severity:</strong> {{ incident.severity_name }}</p>
+    <p><strong>Status:</strong> {{ incident.status }}</p>
+    <p><strong>Reported At:</strong> {{ incident.reported_at }}</p>
+
+    <h3>Description</h3>
+
+    <p>{{ incident.description }}</p>
+
+    <hr>
+
+    {% if session.get('role') == 'admin' %}
+
+    <h2>Update Incident Status</h2>
+
+    <form action="/incident/{{ incident.incident_id }}" method="POST">
+
+        <select name="status" required>
+            <option value="Pending">Pending</option>
+            <option value="Under Investigation">Under Investigation</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+        </select>
+
+        <button type="submit">Update Status</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Assign Incident</h2>
+
+    <form action="/assign/{{ incident.incident_id }}" method="POST">
+
+        <label>Assign To</label>
+
+        <select name="assigned_to" required>
+            <option value="">Choose a team member</option>
+
+            {% for member in team_members %}
+            <option value="{{ member.user_id }}">
+                {{ member.full_name }} ({{ member.email }})
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <label>Assignment Status</label>
+
+        <select name="assignment_status" required>
+            <option value="Assigned">Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+        </select>
+
+        <button type="submit">Assign Incident</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Resolve Incident</h2>
+
+    <form action="/resolve/{{ incident.incident_id }}" method="POST">
+
+        <label>Resolution Details</label>
+
+        <textarea name="resolution_details"
+        placeholder="Enter how the incident was resolved..."
+        required></textarea>
+
+        <label>Remarks</label>
+
+        <input type="text"
+        name="remarks"
+        placeholder="Enter remarks">
+
+        <button type="submit">Submit Resolution</button>
+
+    </form>
+
+    {% endif %}
+
+    <hr>
+
+    <h2>Assignment History</h2>
+
+    {% for assignment in assignments %}
+
+    <div class="stat-card">
+
+        <p><strong>Assigned To:</strong> {{ assignment.assigned_to_name }}</p>
+        <p><strong>Assigned By:</strong> {{ assignment.assigned_by_name }}</p>
+        <p><strong>Status:</strong> {{ assignment.assignment_status }}</p>
+        <p><strong>Date:</strong> {{ assignment.assigned_at }}</p>
+
+    </div>
+
+    {% else %}
+
+    <p>No assignments available.</p>
+
+    {% endfor %}
+
+    <hr>
+
+    <h2>Resolution Details</h2>
+
+    {% if resolution %}
+
+    <div class="stat-card">
+
+        <p><strong>Resolved By:</strong> {{ resolution.resolved_by }}</p>
+        <p><strong>Resolution:</strong> {{ resolution.resolution_details }}</p>
+        <p><strong>Remarks:</strong> {{ resolution.remarks or 'No remarks' }}</p>
+        <p><strong>Resolved At:</strong> {{ resolution.resolved_at }}</p>
+
+    </div>
+
+    {% else %}
+
+    <p>This incident has not been resolved yet.</p>
+
+    {% endif %}
+
+    <hr>
+
+    <a href="/dashboard">Back to Dashboard</a>
+
+    <br><br>
+
+    <a href="/manage">Manage Incidents</a>
+
+</div>
+
+</body>
+</html>

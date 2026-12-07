@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Incidents - CyberShield</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="manage-container">
+
+    <h1>CyberShield</h1>
+    <h2>Manage Cybersecurity Incidents</h2>
+    <p>View, search and monitor all reported security incidents.</p>
+
+    <!-- Search and Filters -->
+    <div class="filters-container">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by incident title..."
+            oninput="filterIncidents()"
+        >
+
+        <select id="severityFilter" onchange="filterIncidents()">
+            <option value="">All Severities</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+        </select>
+
+        <select id="statusFilter" onchange="filterIncidents()">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Under Investigation">Under Investigation</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+        </select>
+
+    </div>
+
+    <!-- Incident Table -->
+    <div class="table-container">
+
+        <table id="incidentTable">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Incident Title</th>
+                    <th>Reported By</th>
+                    <th>Type</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Reported At</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for incident in incidents %}
+
+                <tr>
+                    <td>{{ incident.incident_id }}</td>
+
+                    <td>
+                        <a href="/incident/{{ incident.incident_id }}">
+                            {{ incident.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ incident.reported_by }}</td>
+                    <td>{{ incident.type_name }}</td>
+                    <td>{{ incident.severity_name }}</td>
+                    <td>{{ incident.status }}</td>
+                    <td>{{ incident.reported_at }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">No incidents reported yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <p id="noResults" style="display:none; margin-top:15px;">
+            No matching incidents found.
+        </p>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+
+        <button id="previousButton" onclick="changePage(-1)">
+            Previous
+        </button>
+
+        <span id="pageInfo">Page 1</span>
+
+        <button id="nextButton" onclick="changePage(1)">
+            Next
+        </button>
+
+    </div>
+
+    <a href="/dashboard">Back to Dashboard</a>
+
+</div>
+
+<script>
+
+const rowsPerPage = 5;
+let currentPage = 1;
+let filteredRows = [];
+
+function filterIncidents() {
+
+    const searchValue = document
+        .getElementById("searchInput")
+        .value.toLowerCase();
+
+    const severityValue = document
+        .getElementById("severityFilter")
+        .value.toLowerCase();
+
+    const statusValue = document
+        .getElementById("statusFilter")
+        .value.toLowerCase();
+
+    const table = document.getElementById("incidentTable");
+    const rows = table.querySelectorAll("tbody tr");
+
+    filteredRows = [];
+
+    rows.forEach(function(row) {
+
+        const cells = row.querySelectorAll("td");
+
+        if (cells.length < 7) {
+            return;
+        }
+
+        const title = cells[1].innerText.toLowerCase();
+        const severity = cells[4].innerText.toLowerCase();
+        const status = cells[5].innerText.toLowerCase();
+
+        const matchesSearch = title.includes(searchValue);
+
+        const matchesSeverity =
+            severityValue === "" || severity === severityValue;
+
+        const matchesStatus =
+            statusValue === "" || status === statusValue;
+
+        if (matchesSearch && matchesSeverity && matchesStatus) {
+            filteredRows.push(row);
+        }
+
+    });
+
+    currentPage = 1;
+    displayPage();
+}
+
+function displayPage() {
+
+    const table = document.getElementById("incidentTable");
+    const rows = table.querySelectorAll("tbody tr");
+
+    rows.forEach(function(row) {
+        row.style.display = "none";
+    });
+
+    const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+
+    if (totalPages > 0) {
+
+        const start = (currentPage - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+
+        filteredRows.slice(start, end).forEach(function(row) {
+            row.style.display = "";
+        });
+
+    }
+
+    document.getElementById("noResults").style.display =
+        filteredRows.length === 0 ? "block" : "none";
+
+    document.getElementById("pageInfo").innerText =
+        totalPages === 0
+        ? "Page 0 of 0"
+        : "Page " + currentPage + " of " + totalPages;
+
+    document.getElementById("previousButton").disabled =
+        currentPage <= 1;
+
+    document.getElementById("nextButton").disabled =
+        currentPage >= totalPages || totalPages === 0;
+}
+
+function changePage(direction) {
+
+    const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+
+    currentPage += direction;
+
+    if (currentPage < 1) {
+        currentPage = 1;
+    }
+
+    if (currentPage > totalPages) {
+        currentPage = totalPages;
+    }
+
+    displayPage();
+}
+
+filterIncidents();
+
+</script>
+
+</body>
+</html>

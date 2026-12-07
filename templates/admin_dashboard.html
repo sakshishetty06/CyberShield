@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - CyberShield</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <div>
+            <h1>CyberShield</h1>
+            <p>Administrator Control Panel</p>
+        </div>
+
+        <a href="/logout" class="logout-button">Logout</a>
+    </header>
+
+    <h2>Welcome, {{ name }}!</h2>
+    <p>Monitor users and cybersecurity incidents.</p>
+
+    <!-- STATISTICS -->
+    <h2>System Overview</h2>
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>Total Users</h3>
+            <h1>{{ total_users }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Incidents</h3>
+            <h1>{{ total_incidents }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Administrators</h3>
+            <h1>{{ total_admins }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Normal Users</h3>
+            <h1>{{ normal_users }}</h1>
+        </div>
+
+    </div>
+
+    <!-- RECENT INCIDENTS -->
+    <h2>Recent Incidents</h2>
+
+    <p>Latest five cybersecurity incidents reported by users.</p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Incident ID</th>
+                    <th>Title</th>
+                    <th>Reported By</th>
+                    <th>Type</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for incident in recent_incidents %}
+
+                <tr>
+                    <td>{{ incident.incident_id }}</td>
+                    <td>{{ incident.title }}</td>
+                    <td>{{ incident.reported_by }}</td>
+                    <td>{{ incident.type_name }}</td>
+                    <td>{{ incident.severity_name }}</td>
+                    <td>{{ incident.status }}</td>
+                    <td>{{ incident.reported_at }}</td>
+                    <td>
+                        <a href="/incident/{{ incident.incident_id }}">
+                            View
+                        </a>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8">No incidents reported yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- REGISTERED USERS -->
+    <h2>Registered Users</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Registered At</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+
+                <tr>
+                    <td>{{ user.user_id }}</td>
+                    <td>{{ user.full_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone or 'Not Provided' }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>{{ user.created_at }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No registered users found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- ADMIN ACTIONS -->
+    <h2>Admin Actions</h2>
+
+    <div class="dashboard-actions">
+
+        <a href="/manage" class="action-card">
+            <h3>Manage Incidents</h3>
+            <p>View, search and monitor all reported incidents.</p>
+        </a>
+
+        <a href="/dashboard" class="action-card">
+            <h3>User Dashboard</h3>
+            <p>Open the incident monitoring dashboard.</p>
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

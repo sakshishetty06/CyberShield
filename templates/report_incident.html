@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Report Incident - CyberShield</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="report-container">
+
+    <h1>CyberShield</h1>
+
+    <h2>Report a Cybersecurity Incident</h2>
+
+    <p>Provide the details of the security incident below.</p>
+
+    <form action="/report" method="POST">
+
+        <label>Incident Title</label>
+
+        <input
+            type="text"
+            name="title"
+            placeholder="Enter incident title"
+            minlength="5"
+            maxlength="150"
+            required
+        >
+
+        <label>Incident Type</label>
+
+        <select name="type_id" required>
+
+            <option value="">Select Incident Type</option>
+
+            {% for type in incident_types %}
+            <option value="{{ type.type_id }}">
+                {{ type.type_name }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <label>Severity Level</label>
+
+        <select name="severity_id" required>
+
+            <option value="">Select Severity</option>
+
+            {% for severity in severity_levels %}
+            <option value="{{ severity.severity_id }}">
+                {{ severity.severity_name }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <label>Incident Description</label>
+
+        <textarea
+            name="description"
+            placeholder="Describe what happened..."
+            rows="6"
+            required
+        ></textarea>
+
+        <button type="submit">Submit Incident Report</button>
+
+    </form>
+
+    <p>
+        <a href="/dashboard">Back to Dashboard</a>
+    </p>
+
+</div>
+
+</body>
+</html>

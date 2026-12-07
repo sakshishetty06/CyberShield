@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CyberShield Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <header class="dashboard-header">
+        <div>
+            <h1>CyberShield</h1>
+            <p>Cybersecurity Incident Management System</p>
+        </div>
+        <a href="/logout" class="logout-button">Logout</a>
+    </header>
+
+    <h2>Welcome, {{ name }}!</h2>
+    <p>Security Overview and Incident Monitoring</p>
+
+    <!-- Dashboard Statistics -->
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>Total Incidents</h3>
+            <h1>{{ total }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending</h3>
+            <h1>{{ pending }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Under Investigation</h3>
+            <h1>{{ investigating }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Resolved</h3>
+            <h1>{{ resolved }}</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Closed</h3>
+            <h1>{{ closed }}</h1>
+        </div>
+
+    </div>
+
+    <!-- Alerts by Severity -->
+    <h2>Alerts by Severity</h2>
+
+    <div class="severity-container">
+
+        {% for item in severity_data %}
+        <div class="severity-card {{ item.severity_name|lower }}">
+            <h3>{{ item.severity_name }}</h3>
+            <h1>{{ item.total }}</h1>
+            <p>Reported incidents</p>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- Incident Analytics -->
+    <h2>Incident Analytics</h2>
+
+    <div class="charts-container">
+
+        <div class="chart-card">
+            <h3>Incidents by Severity</h3>
+            <canvas id="severityChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Incidents by Status</h3>
+            <canvas id="statusChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- Recent Incidents -->
+    <h2>Recent Incidents</h2>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Incident</th>
+                    <th>Reported By</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Reported At</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for incident in recent_incidents %}
+                <tr>
+                    <td>{{ incident.incident_id }}</td>
+                    <td>
+                        <a href="/incident/{{ incident.incident_id }}">
+                            {{ incident.title }}
+                        </a>
+                    </td>
+                    <td>{{ incident.reported_by }}</td>
+                    <td>{{ incident.severity_name }}</td>
+                    <td>{{ incident.status }}</td>
+                    <td>{{ incident.reported_at }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No incidents reported yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Incident Management -->
+    <h2>Incident Management</h2>
+
+    <div class="dashboard-actions">
+
+        <a href="/report" class="action-card">
+            <h3>Report an Incident</h3>
+            <p>Submit a new cybersecurity incident.</p>
+        </a>
+
+        <a href="/manage" class="action-card">
+            <h3>Manage Incidents</h3>
+            <p>View and track reported incidents.</p>
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+const severityLabels = {{ severity_data | map(attribute='severity_name') | list | tojson }};
+const severityValues = {{ severity_data | map(attribute='total') | list | tojson }};
+
+const statusLabels = {{ status_data | map(attribute='status') | list | tojson }};
+const statusValues = {{ status_data | map(attribute='total') | list | tojson }};
+
+new Chart(document.getElementById('severityChart'), {
+    type: 'doughnut',
+    data: {
+        labels: severityLabels,
+        datasets: [{
+            data: severityValues,
+            backgroundColor: ['#22c55e', '#eab308', '#f97316', '#ef4444'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { color: 'white' }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById('statusChart'), {
+    type: 'bar',
+    data: {
+        labels: statusLabels,
+        datasets: [{
+            label: 'Number of Incidents',
+            data: statusValues,
+            backgroundColor: '#38bdf8'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            x: {
+                ticks: { color: 'white' }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    color: 'white',
+                    precision: 0
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                labels: { color: 'white' }
+            }
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>
